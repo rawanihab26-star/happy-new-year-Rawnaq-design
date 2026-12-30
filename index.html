@@ -1,0 +1,1693 @@
+<!doctype html><!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Wishing Tree</title>
+  <link rel="preload" as="image" href="https://cloudfront.net" fetchpriority="high" />
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0b0d13;
+      --gold: #f5d061;
+      --accent: #ffffff;
+      --muted: rgba(255, 255, 255, 0.6);
+      --border: rgba(255, 255, 255, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg);
+      color: var(--accent);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Snowfall Canvas */
+    #snow-canvas, #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #snow-canvas { z-index: 1; }
+    #confetti-canvas { z-index: 300; }
+
+    /* Minimal Luxury Header */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      padding: 22px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent);
+    }
+    @media (max-width: 600px) { header { padding: 16px 20px; } }
+    .logo {
+      font-size: 1.1rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .header-actions { display: flex; gap: 12px; }
+    .minimal-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+    .minimal-btn:hover, .minimal-btn.active {
+      background: #fff;
+      color: #000;
+      border-color: #fff;
+    }
+
+    /* Screen 1: The Glass Tree Turning in Snow */
+    .hero-screen {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 80px 20px 40px;
+    }
+    .glass-tree-stage {
+      position: relative;
+      width: min(440px, 85vw);
+      transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.9s ease;
+      will-change: transform, opacity;
+    }
+    .glass-tree-stage img {
+      width: 100%;
+      height: auto;
+      display: block;
+      animation: treeSwayTurn 8s ease-in-out infinite;
+      filter: drop-shadow(0 0 40px rgba(255, 255, 255, 0.15));
+    }
+    @keyframes treeSwayTurn {
+      0%, 100% { transform: perspective(1000px) rotateY(-12deg) translateY(0px); }
+      50% { transform: perspective(1000px) rotateY(12deg) translateY(-12px); }
+    }
+    /* Fly away on scroll just like original */
+    .glass-tree-stage.fly-away {
+      transform: translateY(-180px) scale(0.45) rotate(18deg);
+      opacity: 0;
+    }
+
+    .hero-headline {
+      margin-top: 16px;
+      font-size: clamp(2.2rem, 6vw, 4.4rem);
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .hero-sub {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 520px;
+      font-weight: 300;
+    }
+    .scroll-cue {
+      margin-top: 34px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.9rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-bottom: 1px solid rgba(255,255,255,0.3);
+      padding-bottom: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .scroll-cue:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* Screen 2: Characters Standing in Center with Their Gifts */
+    .squad-section {
+      position: relative;
+      z-index: 2;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 90px 24px;
+    }
+    .editorial-title {
+      font-size: clamp(1.8rem, 4vw, 3.2rem);
+      font-weight: 300;
+      text-align: center;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+    .editorial-desc {
+      text-align: center;
+      color: var(--muted);
+      margin-bottom: 56px;
+      font-size: 1rem;
+    }
+
+    .squad-center-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 28px;
+    }
+    .hero-char-item {
+      width: 215px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .hero-char-item:hover { transform: translateY(-12px); }
+
+    .char-video-frame {
+      width: 100%;
+      aspect-ratio: 9 / 14;
+      overflow: hidden;
+      border-radius: 20px;
+      background: #000;
+      position: relative;
+    }
+    .char-video-frame video {
+      width: 100%;
+      height: 108%;
+      object-fit: cover;
+      mix-blend-mode: screen;
+      display: block;
+    }
+    .gift-action-btn {
+      margin-top: 14px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .hero-char-item:hover .gift-action-btn {
+      background: #fff;
+      color: #000;
+      border-color: #fff;
+    }
+
+    /* Screen 3: 3D Custom Gift Box (Styled like Original "Your Order" Form) */
+    .order-style-section {
+      position: relative;
+      z-index: 2;
+      max-width: 1060px;
+      margin: 40px auto 80px;
+      padding: 50px 32px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .customizer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+      margin-top: 36px;
+    }
+    @media (max-width: 820px) { .customizer-grid { grid-template-columns: 1fr; } }
+
+    /* Interactive 3D Box Stage */
+    .stage-3d {
+      width: 100%;
+      height: 360px;
+      background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, #000 72%);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 900px;
+      position: relative;
+      cursor: grab;
+      user-select: none;
+    }
+    .stage-3d:active { cursor: grabbing; }
+    .drag-label {
+      position: absolute;
+      bottom: 14px;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .cube-3d {
+      width: 140px;
+      height: 140px;
+      position: relative;
+      transform-style: preserve-3d;
+      transform: rotateX(-22deg) rotateY(35deg);
+      transition: transform 0.08s ease-out;
+    }
+    .face {
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border: 1px solid rgba(245, 208, 97, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.5);
+    }
+    .face.front  { transform: rotateY(0deg) translateZ(70px); }
+    .face.back   { transform: rotateY(180deg) translateZ(70px); }
+    .face.right  { transform: rotateY(90deg) translateZ(70px); }
+    .face.left   { transform: rotateY(-90deg) translateZ(70px); }
+    .face.bottom { transform: rotateX(-90deg) translateZ(70px); }
+
+    /* 3D Lid & Ribbon Tying Motion */
+    .lid-3d {
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      left: -5px;
+      top: -5px;
+      transform-style: preserve-3d;
+      transform: rotateX(90deg) translateZ(96px);
+      transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .cube-3d.tied .lid-3d {
+      transform: rotateX(90deg) translateZ(72px);
+    }
+    .lid-top {
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      border: 1px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ribbon-v, .ribbon-h {
+      position: absolute;
+      background: var(--rib-color, #f5d061);
+      transition: opacity 0.5s ease, transform 0.55s ease;
+      opacity: 0;
+    }
+    .ribbon-v { width: 22px; height: 100%; left: 50%; transform: translateX(-50%) scaleY(0); }
+    .ribbon-h { height: 22px; width: 100%; top: 50%; transform: translateY(-50%) scaleX(0); }
+    .cube-3d.tied .ribbon-v { opacity: 1; transform: translateX(-50%) scaleY(1); }
+    .cube-3d.tied .ribbon-h { opacity: 1; transform: translateY(-50%) scaleX(1); }
+    .bow-3d {
+      font-size: 2.5rem;
+      transform: scale(0) rotate(-45deg);
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s;
+      z-index: 5;
+    }
+    .cube-3d.tied .bow-3d { transform: scale(1) rotate(0deg); }
+
+    /* Your 4 Luxury Gift Box Styles */
+    .theme-0 .face, .theme-0 .lid-top { background: linear-gradient(135deg, #0f5c5c, #073636); --rib-color: #f5d061; }
+    .theme-1 .face, .theme-1 .lid-top { background: repeating-linear-gradient(90deg, #7a1222 0 18px, #1e4620 18px 36px); --rib-color: #d4af37; }
+    .theme-2 .face, .theme-2 .lid-top { background: linear-gradient(135deg, #162b5c, #0b1633); --rib-color: #f5d061; }
+    .theme-3 .face, .theme-3 .lid-top { background: linear-gradient(135deg, #e3cbb1, #b89b7e); --rib-color: #7d3544; }
+
+    /* Minimal Form Inputs matching original aesthetic */
+    .field { margin-bottom: 18px; }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .style-pills {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .style-pill {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.25s;
+    }
+    .style-pill.active {
+      background: #fff;
+      color: #000;
+      border-color: #fff;
+      font-weight: 600;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 4px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    select option { background: #0b0d13; color: #fff; }
+    input:focus, select:focus, textarea:focus { border-bottom-color: #fff; }
+    textarea { min-height: 75px; resize: vertical; }
+
+    .primary-white-btn {
+      width: 100%;
+      margin-top: 12px;
+      background: #fff;
+      color: #000;
+      border: none;
+      padding: 15px 28px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: transform 0.25s, background 0.25s;
+    }
+    .primary-white-btn:hover { background: var(--gold); transform: translateY(-2px); }
+
+    .share-bar {
+      display: none;
+      margin-top: 16px;
+      gap: 10px;
+    }
+    .share-bar.show { display: flex; }
+    .share-link-btn {
+      flex: 1;
+      padding: 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      text-decoration: none;
+      text-align: center;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+    .share-link-btn:hover { background: #fff; color: #000; }
+
+    /* Footer matching original "Back to the tree" */
+    footer {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 30px 20px 60px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .back-tree {
+      display: inline-block;
+      margin-top: 12px;
+      color: #fff;
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+      cursor: pointer;
+    }
+
+    /* Greeting Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: #0b0d13;
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      max-width: 460px;
+      width: 100%;
+      padding: 36px 28px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 25px 70px rgba(0,0,0,0.8);
+    }
+    .modal-close {
+      position: absolute;
+      top: 18px; right: 22px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+    .modal-heading {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+    .modal-text {
+      font-size: 1.05rem;
+      line-height: 1.75;
+      color: rgba(255,255,255,0.9);
+      margin-bottom: 26px;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="snow-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+  <audio id="bg-music" src="music.mp3" loop></audio>
+
+  <header>
+    <div class="logo" data-en="The Wishing Tree" data-ar="شجرة الأمنيات">The Wishing Tree</div>
+    <div class="header-actions">
+      <button class="minimal-btn" id="music-btn" onclick="toggleMusic()" data-en="Music: Off" data-ar="الموسيقى: مغلقة">Music: Off</button>
+      <button class="minimal-btn" id="lang-btn" onclick="toggleLang()">عربي</button>
+    </div>
+  </header>
+
+  <!-- Screen 1: Original Glass Tree Turning in the Snow -->
+  <section class="hero-screen" id="tree-top">
+    <div class="glass-tree-stage" id="glass-tree">
+      <img src="https://cloudfront.net" alt="The Wishing Tree" />
+    </div>
+    <h1 class="hero-headline" data-en="The Wishing Tree" data-ar="شجرة الأمنيات">The Wishing Tree</h1>
+    <p class="hero-sub" data-en="Scroll down as the tree drifts into the snow to meet our characters holding your New Year gifts."
+       data-ar="انزل لتحت وشوف الشجرة وهي بتطير في التلج عشان تقابل أبطالنا اللي شايلينلك هدايا السنة الجديدة.">
+      Scroll down as the tree drifts into the snow to meet our characters holding your New Year gifts.
+    </p>
+    <a class="scroll-cue" onclick="document.getElementById('characters').scrollIntoView()" data-en="Unwrap Your Gifts ↓" data-ar="افتح هداياك ↓">Unwrap Your Gifts ↓</a>
+  </section>
+
+  <!-- Screen 2: Characters Standing in the Center -->
+  <section class="squad-section" id="characters">
+    <h2 class="editorial-title" data-en="New Year Gifts, 2027" data-ar="هدايا السنة الجديدة، 2027">New Year Gifts, 2027</h2>
+    <p class="editorial-desc" data-en="Click on any character's gift to open a personal New Year wish."
+       data-ar="دوس على هدية أي شخصية عشان تفتح معايدة السنة الجديدة الخاصة بيك.">
+      Click on any character's gift to open a personal New Year wish.
+    </p>
+
+    <div class="squad-center-row">
+      <div class="hero-char-item" onclick="openCharGift('offa')">
+        <div class="char-video-frame"><video src="offa.mp4" autoplay loop muted playsinline></video></div>
+        <button class="gift-action-btn" data-en="Open Gift — Offa" data-ar="افتح الهدية — أوفا">Open Gift — Offa</button>
+      </div>
+
+      <div class="hero-char-item" onclick="openCharGift('rabah')">
+        <div class="char-video-frame"><video src="rabah.mp4" autoplay loop muted playsinline></video></div>
+        <button class="gift-action-btn" data-en="Open Gift — Rabah" data-ar="افتح الهدية — رباح">Open Gift — Rabah</button>
+      </div>
+
+      <div class="hero-char-item" onclick="openCharGift('shoka')">
+        <div class="char-video-frame"><video src="shoka.mp4" autoplay loop muted playsinline></video></div>
+        <button class="gift-action-btn" data-en="Open Gift — Shoka Sokar" data-ar="افتح الهدية — شوكة سكر">Open Gift — Shoka Sokar</button>
+      </div>
+
+      <div class="hero-char-item" onclick="openCharGift('zoqzoq')">
+        <div class="char-video-frame"><video src="zoqzoq.mp4" autoplay loop muted playsinline></video></div>
+        <button class="gift-action-btn" data-en="Open Gift — Captain Zoqzoq" data-ar="افتح الهدية — كابتن زقزق">Open Gift — Captain Zoqzoq</button>
+      </div>
+
+      <div class="hero-char-item" onclick="openCharGift('maryouma')">
+        <div class="char-video-frame"><video src="maryouma.mp4" autoplay loop muted playsinline></video></div>
+        <button class="gift-action-btn" data-en="Open Gift — Dr. Maryouma" data-ar="افتح الهدية — د. مريومة">Open Gift — Dr. Maryouma</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 3: Custom 3D Gift Box Builder -->
+  <section class="order-style-section" id="custom-box">
+    <h2 class="editorial-title" data-en="Customize Your 3D Gift" data-ar="صمّم هديتك الـ 3D">Customize Your 3D Gift</h2>
+    <p class="editorial-desc" data-en="Inspect the 3D box from every angle, write your message, tie the ribbon, and share the link."
+       data-ar="لفّ البوكس الـ 3D من كل الزوايا، اكتب رسالتك، اربط الشريطة، وابعت اللينك لصاحبك.">
+      Inspect the 3D box from every angle, write your message, tie the ribbon, and share the link.
+    </p>
+
+    <div class="customizer-grid">
+      <div class="stage-3d" id="stage-3d">
+        <div class="cube-3d theme-0" id="cube-3d">
+          <div class="face front">🎄<div class="ribbon-v"></div><div class="ribbon-h"></div></div>
+          <div class="face back">✨<div class="ribbon-v"></div><div class="ribbon-h"></div></div>
+          <div class="face right">❄️<div class="ribbon-v"></div><div class="ribbon-h"></div></div>
+          <div class="face left">🎁<div class="ribbon-v"></div><div class="ribbon-h"></div></div>
+          <div class="face bottom"></div>
+          <div class="lid-3d">
+            <div class="lid-top">
+              <div class="ribbon-v"></div>
+              <div class="ribbon-h"></div>
+              <div class="bow-3d">🎀</div>
+            </div>
+          </div>
+        </div>
+        <div class="drag-label" data-en="Drag to rotate 360°" data-ar="اسحب للف 360 درجة">Drag to rotate 360°</div>
+      </div>
+
+      <div>
+        <div class="field">
+          <label data-en="Box Style" data-ar="شكل البوكس">Box Style</label>
+          <div class="style-pills">
+            <div class="style-pill active" onclick="pickStyle(0, this)" data-en="Emerald & Gold" data-ar="زمردي وذهبي">Emerald & Gold</div>
+            <div class="style-pill" onclick="pickStyle(1, this)" data-en="Velvet Stripes" data-ar="قطيفة مقلم">Velvet Stripes</div>
+            <div class="style-pill" onclick="pickStyle(2, this)" data-en="Royal Navy" data-ar="كحلي ملكي">Royal Navy</div>
+            <div class="style-pill" onclick="pickStyle(3, this)" data-en="Champagne Velvet" data-ar="شامبانيا ونبيتي">Champagne Velvet</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label data-en="Character Messenger" data-ar="الشخصية المرسلة">Character Messenger</label>
+          <select id="char-select">
+            <option value="offa">Offa</option>
+            <option value="rabah">Rabah</option>
+            <option value="shoka">Shoka Sokar</option>
+            <option value="zoqzoq">Captain Zoqzoq</option>
+            <option value="maryouma">Dr. Maryouma</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label data-en="Friend's Name" data-ar="اسم صديقك">Friend's Name</label>
+          <input type="text" id="recipient-name" placeholder="Your friend's name" />
+        </div>
+
+        <div class="field">
+          <label data-en="Your Message" data-ar="رسالتك">Your Message</label>
+          <textarea id="recipient-msg" placeholder="Write your New Year wish..."></textarea>
+        </div>
+
+        <button class="primary-white-btn" onclick="saveAndTieGift()" data-en="Save & Tie Ribbon" data-ar="حفظ وربط الشريطة">Save & Tie Ribbon</button>
+
+        <div class="share-bar" id="share-bar">
+          <button class="share-link-btn" onclick="copyLink()" data-en="Copy Link" data-ar="نسخ اللينك">Copy Link</button>
+          <a class="share-link-btn" id="wa-btn" target="_blank" data-en="WhatsApp" data-ar="واتساب">WhatsApp</a>
+          <a class="share-link-btn" id="gmail-btn" target="_blank" data-en="Gmail" data-ar="جيميل">Gmail</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div data-en="The Wishing Tree — 2027 Collection" data-ar="شجرة الأمنيات — مجموعة 2027">The Wishing Tree — 2027 Collection</div>
+    <a class="back-tree" onclick="window.scrollTo({top:0, behavior:'smooth'})" data-en="Back to the tree ↑" data-ar="العودة إلى الشجرة ↑">Back to the tree ↑</a>
+  </footer>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+      <div id="incoming-gift-view" style="display:none; padding: 14px 0;">
+        <div style="font-size: 4rem; cursor: pointer;" onclick="openIncomingGift()">🎁</div>
+        <p style="margin-top: 12px; color: var(--gold);" data-en="Tap the gift box to untie the ribbon" data-ar="دوس على الهدية لفك الشريطة وفتحها">Tap the gift box to untie the ribbon</p>
+      </div>
+      <div id="greeting-view">
+        <div class="modal-heading" id="m-title"></div>
+        <div class="modal-text" id="m-text"></div>
+        <button class="primary-white-btn" onclick="closeModal()" data-en="Close" data-ar="إغلاق">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let lang = 'en';
+    let musicOn = false;
+    let savedUrl = '';
+    let currentStyle = 0;
+
+    const greetings = {
+      offa: {
+        enTitle: "Offa 🐰⚽", arTitle: "أوفا 🐰⚽",
+        enMsg: "Goooal! Happy New Year! 🥳⚽ I ran all the way through the snow to bring you this gift. Wishing you big wins, unstoppable energy, and pure happiness all year long!",
+        arMsg: "جووووول! كل سنة وإنت طيب يا بطل! 🥳⚽ جريت وسط التلج عشان أجيبلك الهدية دي. بتمنالك سنة كلها انتصارات وفرحة وطاقة متخلصش!"
+      },
+      rabah: {
+        enTitle: "Rabah 🐱🔔", arTitle: "رباح 🐱🔔",
+        enMsg: "Meow~ purrr! ✨🐱 Happy New Year! I wrapped this gift with warm hugs and golden sparkles just for you. May your year be cozy, lucky, and full of love!",
+        arMsg: "مياووو~ ✨🐱 كل سنة وإنت أطيب قلب! لفّيتلك الهدية دي بكل حب ولمعة سحرية مخصوص عشانك. يا رب سنتك الجديدة تكون دافية ومليانة حظ وسعادة!"
+      },
+      shoka: {
+        enTitle: "Shoka Sokar 🦔🎤", arTitle: "شوكة سكر 🦔🎤",
+        enMsg: "Let's groove and celebrate together! 🎤🎶 Happy New Year, superstar! May your new year be your greatest hit full of music, laughter, and bright lights!",
+        arMsg: "يلا نغني ونحتفل سوا! 🎤🎶 كل سنة وإنت نجم الحفلة! يا رب سنتك الجديدة تبقى أحلى أغنية مليانة بهجة وضحك وطاقة حلوة!"
+      },
+      zoqzoq: {
+        enTitle: "Captain Zoqzoq 🐥🏅", arTitle: "كابتن زقزق 🐥🏅",
+        enMsg: "Captain Zoqzoq reporting with your New Year wish! 🐥🏅 Keep dreaming big and conquering every goal in 2027. You've got this, champion!",
+        arMsg: "كابتن زقزق وصل بمعايدة السنة الجديدة! 🐥🏅 ارفع راسك واحلم كبير وحقق كل أهدافك في 2027. أنا واثق فيك يا بطل!"
+      },
+      maryouma: {
+        enTitle: "Dr. Maryouma 🦚🩺", arTitle: "دكتور مريومة 🦚🩺",
+        enMsg: "Warmest New Year wishes! 🦚🩺 Here is your official prescription for 2027: endless smiles, great health, peace of mind, and every dream coming true!",
+        arMsg: "أرق أمنيات السنة الجديدة! 🦚🩺 دي روشتتك الرسمية لـ 2027: ضحك مبيخلصش، صحة وعافية، راحة بال، وتحقيق كل أحلامك!"
+      }
+    };
+
+    function toggleLang() {
+      lang = lang === 'en' ? 'ar' : 'en';
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('lang-btn').textContent = lang === 'en' ? 'عربي' : 'English';
+      document.querySelectorAll('[data-en]').forEach(el => {
+        el.textContent = el.getAttribute(`data-${lang}`);
+      });
+    }
+
+    function toggleMusic() {
+      const audio = document.getElementById('bg-music');
+      const btn = document.getElementById('music-btn');
+      if (!musicOn) {
+        audio.play().then(() => {
+          musicOn = true;
+          btn.classList.add('active');
+          btn.setAttribute('data-en', 'Music: On');
+          btn.setAttribute('data-ar', 'الموسيقى: تعمل');
+          btn.textContent = lang === 'en' ? 'Music: On' : 'الموسيقى: تعمل';
+        }).catch(() => alert('Put your music.mp3 file in the same folder!'));
+      } else {
+        audio.pause();
+        musicOn = false;
+        btn.classList.remove('active');
+        btn.setAttribute('data-en', 'Music: Off');
+        btn.setAttribute('data-ar', 'الموسيقى: مغلقة');
+        btn.textContent = lang === 'en' ? 'Music: Off' : 'الموسيقى: مغلقة';
+      }
+    }
+
+    // Tree flies away on scroll just like original page
+    window.addEventListener('scroll', () => {
+      const tree = document.getElementById('glass-tree');
+      if (window.scrollY > 140) tree.classList.add('fly-away');
+      else tree.classList.remove('fly-away');
+    });
+
+    function openCharGift(key) {
+      const g = greetings[key];
+      document.getElementById('incoming-gift-view').style.display = 'none';
+      document.getElementById('greeting-view').style.display = 'block';
+      document.getElementById('m-title').textContent = lang === 'en' ? g.enTitle : g.arTitle;
+      document.getElementById('m-text').textContent = lang === 'en' ? g.enMsg : g.arMsg;
+      document.getElementById('modal').classList.add('open');
+      fireConfetti();
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+    }
+
+    // 3D Box 360 Rotation
+    const stage = document.getElementById('stage-3d');
+    const cube = document.getElementById('cube-3d');
+    let dragging = false, sx = 0, sy = 0, rx = -22, ry = 35;
+
+    stage.addEventListener('pointerdown', e => { dragging = true; sx = e.clientX; sy = e.clientY; });
+    window.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      ry += (e.clientX - sx) * 0.6;
+      rx -= (e.clientY - sy) * 0.6;
+      sx = e.clientX; sy = e.clientY;
+      cube.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    });
+    window.addEventListener('pointerup', () => dragging = false);
+
+    function pickStyle(idx, el) {
+      currentStyle = idx;
+      document.querySelectorAll('.style-pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      cube.className = `cube-3d theme-${idx}`;
+    }
+
+    function saveAndTieGift() {
+      const name = document.getElementById('recipient-name').value.trim() || (lang === 'en' ? 'Dear Friend' : 'صديقي الغالي');
+      const msg = document.getElementById('recipient-msg').value.trim() || (lang === 'en' ? 'Wishing you a magical New Year 2027!' : 'كل سنة وإنت طيب وسعيد في 2027!');
+      const char = document.getElementById('char-select').value;
+
+      cube.classList.add('tied');
+      fireConfetti();
+
+      const data = { s: currentStyle, c: char, n: name, m: msg };
+      const code = btoa(encodeURIComponent(JSON.stringify(data)));
+      const base = window.location.href.split('?')[0];
+      savedUrl = `${base}?gift=${code}`;
+
+      const text = lang === 'en'
+        ? `🎁 Hey ${name}! I wrapped a 3D New Year gift for you on The Wishing Tree: ${savedUrl}`
+        : `🎁 يا ${name}! لفّيتلك هدية 3D بمناسبة السنة الجديدة على شجرة الأمنيات: ${savedUrl}`;
+
+      document.getElementById('wa-btn').href = `https://wa.me{encodeURIComponent(text)}`;
+      document.getElementById('gmail-btn').href = `mailto:?subject=${encodeURIComponent('🎁 New Year Gift for ' + name)}&body=${encodeURIComponent(text)}`;
+      document.getElementById('share-bar').classList.add('show');
+    }
+
+    function copyLink() {
+      navigator.clipboard.writeText(savedUrl);
+      alert(lang === 'en' ? 'Link copied!' : 'تم نسخ اللينك!');
+    }
+
+    let incoming = null;
+    function checkGiftUrl() {
+      const p = new URLSearchParams(window.location.search).get('gift');
+      if (p) {
+        try {
+          incoming = JSON.parse(decodeURIComponent(atob(p)));
+          document.getElementById('incoming-gift-view').style.display = 'block';
+          document.getElementById('greeting-view').style.display = 'none';
+          document.getElementById('modal').classList.add('open');
+        } catch (e) {}
+      }
+    }
+
+    function openIncomingGift() {
+      if (!incoming) return;
+      fireConfetti();
+      const g = greetings[incoming.c] || greetings.offa;
+      document.getElementById('incoming-gift-view').style.display = 'none';
+      document.getElementById('greeting-view').style.display = 'block';
+      document.getElementById('m-title').textContent = lang === 'en'
+        ? `For ${incoming.n} — From ${g.enTitle}`
+        : `إلى ${incoming.n} — من ${g.arTitle}`;
+      document.getElementById('m-text').textContent = incoming.m;
+    }
+
+    // Snow & Confetti
+    const snowC = document.getElementById('snow-canvas'), sCtx = snowC.getContext('2d');
+    const confC = document.getElementById('confetti-canvas'), cCtx = confC.getContext('2d');
+    let flakes = [], confs = [];
+
+    function resize() {
+      snowC.width = confC.width = window.innerWidth;
+      snowC.height = confC.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    for (let i = 0; i < 90; i++) flakes.push({ x: Math.random() * snowC.width, y: Math.random() * snowC.height, r: Math.random() * 2.5 + 1, v: Math.random() + 0.5 });
+
+    function loopSnow() {
+      sCtx.clearRect(0, 0, snowC.width, snowC.height);
+      sCtx.fillStyle = 'rgba(255,255,255,0.75)';
+      sCtx.beginPath();
+      flakes.forEach(f => {
+        sCtx.moveTo(f.x, f.y);
+        sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.v;
+        if (f.y > snowC.height) { f.y = -5; f.x = Math.random() * snowC.width; }
+      });
+      sCtx.fill();
+      requestAnimationFrame(loopSnow);
+    }
+    loopSnow();
+
+    function fireConfetti() {
+      const cols = ['#f5d061', '#ffffff', '#ff4d6d', '#00f5d4'];
+      for (let i = 0; i < 75; i++) {
+        confs.push({ x: confC.width / 2, y: confC.height / 2, vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.7) * 14, s: Math.random() * 6 + 3, c: cols[i % cols.length], l: 90 });
+      }
+    }
+    function loopConf() {
+      cCtx.clearRect(0, 0, confC.width, confC.height);
+      confs.forEach((p, i) => {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.l--;
+        cCtx.fillStyle = p.c;
+        cCtx.fillRect(p.x, p.y, p.s, p.s);
+        if (p.l <= 0) confs.splice(i, 1);
+      });
+      requestAnimationFrame(loopConf);
+    }
+    loopConf();
+    checkGiftUrl();
+  </script>
+</body>
+</html>
+
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Wishing Tree</title>
+  <link rel="preload" as="image" href="https://cloudfront.net" fetchpriority="high" />
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0b0d13;
+      --gold: #f5d061;
+      --accent: #ffffff;
+      --muted: rgba(255, 255, 255, 0.6);
+      --border: rgba(255, 255, 255, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg);
+      color: var(--accent);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Snowfall Canvas */
+    #snow-canvas, #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #snow-canvas { z-index: 1; }
+    #confetti-canvas { z-index: 300; }
+
+    /* Minimal Luxury Header */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      padding: 22px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent);
+    }
+    @media (max-width: 600px) { header { padding: 16px 20px; } }
+    .logo {
+      font-size: 1.1rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .header-actions { display: flex; gap: 12px; }
+    .minimal-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+    .minimal-btn:hover, .minimal-btn.active {
+      background: #fff;
+      color: #000;
+      border-color: #fff;
+    }
+
+    /* Screen 1: The Glass Tree Turning in Snow */
+    .hero-screen {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 80px 20px 40px;
+    }
+    .glass-tree-stage {
+      position: relative;
+      width: min(440px, 85vw);
+      transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.9s ease;
+      will-change: transform, opacity;
+    }
+    .glass-tree-stage img {
+      width: 100%;
+      height: auto;
+      display: block;
+      animation: treeSwayTurn 8s ease-in-out infinite;
+      filter: drop-shadow(0 0 40px rgba(255, 255, 255, 0.15));
+    }
+    @keyframes treeSwayTurn {
+      0%, 100% { transform: perspective(1000px) rotateY(-12deg) translateY(0px); }
+      50% { transform: perspective(1000px) rotateY(12deg) translateY(-12px); }
+    }
+    /* Fly away on scroll just like original */
+    .glass-tree-stage.fly-away {
+      transform: translateY(-180px) scale(0.45) rotate(18deg);
+      opacity: 0;
+    }
+
+    .hero-headline {
+      margin-top: 16px;
+      font-size: clamp(2.2rem, 6vw, 4.4rem);
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .hero-sub {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 520px;
+      font-weight: 300;
+    }
+    .scroll-cue {
+      margin-top: 34px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.9rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-bottom: 1px solid rgba(255,255,255,0.3);
+      padding-bottom: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .scroll-cue:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* Screen 2: Characters Standing in Center with Their Gifts */
+    .squad-section {
+      position: relative;
+      z-index: 2;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 90px 24px;
+    }
+    .editorial-title {
+      font-size: clamp(1.8rem, 4vw, 3.2rem);
+      font-weight: 300;
+      text-align: center;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+    .editorial-desc {
+      text-align: center;
+      color: var(--muted);
+      margin-bottom: 56px;
+      font-size: 1rem;
+    }
+
+    .squad-center-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 28px;
+    }
+    .hero-char-item {
+      width: 215px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .hero-char-item:hover { transform: translateY(-12px); }
+
+    .char-video-frame {
+      width: 100%;
+      aspect-ratio: 9 / 14;
+      overflow: hidden;
+      border-radius: 20px;
+      background: #000;
+      position: relative;
+    }
+    .char-video-frame video {
+      width: 100%;
+      height: 108%;
+      object-fit: cover;
+      mix-blend-mode: screen;
+      display: block;
+    }
+    .gift-action-btn {
+      margin-top: 14px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .hero-char-item:hover .gift-action-btn {
+      background: #fff;
+      color: #000;
+      border-color: #fff;
+    }
+
+    /* Screen 3: 3D Custom Gift Box (Styled like Original "Your Order" Form) */
+    .order-style-section {
+      position: relative;
+      z-index: 2;
+      max-width: 1060px;
+      margin: 40px auto 80px;
+      padding: 50px 32px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .customizer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+      margin-top: 36px;
+    }
+    @media (max-width: 820px) { .customizer-grid { grid-template-columns: 1fr; } }
+
+    /* Interactive 3D Box Stage */
+    .stage-3d {
+      width: 100%;
+      height: 360px;
+      background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, #000 72%);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 900px;
+      position: relative;
+      cursor: grab;
+      user-select: none;
+    }
+    .stage-3d:active { cursor: grabbing; }
+    .drag-label {
+      position: absolute;
+      bottom: 14px;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .cube-3d {
+      width: 140px;
+      height: 140px;
+      position: relative;
+      transform-style: preserve-3d;
+      transform: rotateX(-22deg) rotateY(35deg);
+      transition: transform 0.08s ease-out;
+    }
+    .face {
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border: 1px solid rgba(245, 208, 97, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.5);
+    }
+    .face.front  { transform: rotateY(0deg) translateZ(70px); }
+    .face.back   { transform: rotateY(180deg) translateZ(70px); }
+    .face.right  { transform: rotateY(90deg) translateZ(70px); }
+    .face.left   { transform: rotateY(-90deg) translateZ(70px); }
+    .face.bottom { transform: rotateX(-90deg) translateZ(70px); }
+
+    /* 3D Lid & Ribbon Tying Motion */
+    .lid-3d {
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      left: -5px;
+      top: -5px;
+      transform-style: preserve-3d;
+      transform: rotateX(90deg) translateZ(96px);
+      transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .cube-3d.tied .lid-3d {
+      transform: rotateX(90deg) translateZ(72px);
+    }
+    .lid-top {
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      border: 1px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ribbon-v, .ribbon-h {
+      position: absolute;
+      background: var(--rib-color, #f5d061);
+      transition: opacity 0.5s ease, transform 0.55s ease;
+      opacity: 0;
+    }
+    .ribbon-v { width: 22px; height: 100%; left: 50%; transform: translateX(-50%) scaleY(0); }
+    .ribbon-h { height: 22px; width: 100%; top: 50%; transform: translateY(-50%) scaleX(0); }
+    .cube-3d.tied .ribbon-v { opacity: 1; transform: translateX(-50%) scaleY(1); }
+    .cube-3d.tied .ribbon-h { opacity: 1; transform: translateY(-50%) scaleX(1); }
+    .bow-3d {
+      font-size: 2.5rem;
+      transform: scale(0) rotate(-45deg);
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s;
+      z-index: 5;
+    }
+    .cube-3d.tied .bow-3d { transform: scale(1) rotate(0deg); }
+
+    /* Your 4 Luxury Gift Box Styles */
+    .theme-0 .face, .theme-0 .lid-top { background: linear-gradient(135deg, #0f5c5c, #073636); --rib-color: #f5d061; }
+    .theme-1 .face, .theme-1 .lid-top { background: repeating-linear-gradient(90deg, #7a1222 0 18px, #1e4620 18px 36px); --rib-color: #d4af37; }
+    .theme-2 .face, .theme-2 .lid-top { background: linear-gradient(135deg, #162b5c, #0b1633); --rib-color: #f5d061; }
+    .theme-3 .face, .theme-3 .lid-top { background: linear-gradient(135deg, #e3cbb1, #b89b7e); --rib-color: #7d3544; }
+
+    /* Minimal Form Inputs matching original aesthetic */
+    .field { margin-bottom: 18px; }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .style-pills {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .style-pill {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.25s;
+    }
+    .style-pill.active {
+      background: #fff;
+      color: #000;
+      border-color: #fff;
+      font-weight: 600;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 4px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    select option { background: #0b0d13; color: #fff; }
+    input:focus, select:focus, textarea:focus { border-bottom-color: #fff; }
+    textarea { min-height: 75px; resize: vertical; }
+
+    .primary-white-btn {
+      width: 100%;
+      margin-top: 12px;
+      background: #fff;
+      color: #000;
+      border: none;
+      padding: 15px 28px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: transform 0.25s, background 0.25s;
+    }
+    .primary-white-btn:hover { background: var(--gold); transform: translateY(-2px); }
+
+    .share-bar {
+      display: none;
+      margin-top: 16px;
+      gap: 10px;
+    }
+    .share-bar.show { display: flex; }
+    .share-link-btn {
+      flex: 1;
+      padding: 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      text-decoration: none;
+      text-align: center;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+    .share-link-btn:hover { background: #fff; color: #000; }
+
+    /* Footer matching original "Back to the tree" */
+    footer {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 30px 20px 60px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .back-tree {
+      display: inline-block;
+      margin-top: 12px;
+      color: #fff;
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+      cursor: pointer;
+    }
+
+    /* Greeting Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: #0b0d13;
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      max-width: 460px;
+      width: 100%;
+      padding: 36px 28px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 25px 70px rgba(0,0,0,0.8);
+    }
+    .modal-close {
+      position: absolute;
+      top: 18px; right: 22px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+    .modal-heading {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+    .modal-text {
+      font-size: 1.05rem;
+      line-height: 1.75;
+      color: rgba(255,255,255,0.9);
+      margin-bottom: 26px;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="snow-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+  <audio id="bg-music" src="music.mp3" loop></audio>
+
+  <header>
+    <div class="logo" data-en="The Wishing Tree" data-ar="شجرة الأمنيات">The Wishing Tree</div>
+    <div class="header-actions">
+      <button class="minimal-btn" id="music-btn" onclick="toggleMusic()" data-en="Music: Off" data-ar="الموسيقى: مغلقة">Music: Off</button>
+      <button class="minimal-btn" id="lang-btn" onclick="toggleLang()">عربي</button>
+    </div>
+  </header>
+
+  <!-- Screen 1: Original Glass Tree Turning in the Snow -->
+  <section class="hero-screen" id="tree-top">
+    <div class="glass-tree-stage" id="glass-tree">
+      <img src="https://cloudfront.net" alt="The Wishing Tree" />
+    </div>
+    <h1 class="hero-headline" data-en="The Wishing Tree" data-ar="شجرة الأمنيات">The Wishing Tree</h1>
+    <p class="hero-sub" data-en="Scroll down as the tree drifts into the snow to meet our characters holding your New Year gifts."
+       data-ar="انزل لتحت وشوف الشجرة وهي بتطير في التلج عشان تقابل أبطالنا اللي شايلينلك هدايا السنة الجديدة.">
+      Scroll down as the tree drifts into the snow to meet our characters holding your New Year gifts.
+    </p>
+    <a class="scroll-cue" onclick="document.getElementById('characters').scrollIntoView()" data-en="Unwrap Your Gifts ↓" data-ar="افتح هداياك ↓">Unwrap Your Gifts ↓</a>
+  </section>
+
+  <!-- Screen 2: Characters Standing in the Center -->
+  <section class="squad-section" id="characters">
+    <h2 class="editorial-title" data-en="New Year Gifts, 2027" data-ar="هدايا السنة الجديدة، 2027">New Year Gifts, 2027</h2>
+    <p class="editorial-desc" data-en="Click on any character's gift to open a personal New Year wish."
+       data-ar="دوس على هدية أي شخصية عشان تفتح معايدة السنة الجديدة الخاصة بيك.">
+      Click on any character's gift to open a personal New Year wish.
+    </p>
+
+    <div class="squad-center-row">
+      <div class="hero-char-item" onclick="openCharGift('offa')">
+        <div class="char-video-frame"><video src="offa.mp4" autoplay loop muted playsinline></video></div>
+        <button class="gift-action-btn" data-en="Open Gift — Offa" data-ar="افتح الهدية — أوفا">Open Gift — Offa</button>
+      </div>
+
+      <div class="hero-char-item" onclick="openCharGift('rabah')">
+        <div class="char-video-frame"><video src="rabah.mp4" autoplay loop muted playsinline></video></div>
+        <button class="gift-action-btn" data-en="Open Gift — Rabah" data-ar="افتح الهدية — رباح">Open Gift — Rabah</button>
+      </div>
+
+      <div class="hero-char-item" onclick="openCharGift('shoka')">
+        <div class="char-video-frame"><video src="shoka.mp4" autoplay loop muted playsinline></video></div>
+        <button class="gift-action-btn" data-en="Open Gift — Shoka Sokar" data-ar="افتح الهدية — شوكة سكر">Open Gift — Shoka Sokar</button>
+      </div>
+
+      <div class="hero-char-item" onclick="openCharGift('zoqzoq')">
+        <div class="char-video-frame"><video src="zoqzoq.mp4" autoplay loop muted playsinline></video></div>
+        <button class="gift-action-btn" data-en="Open Gift — Captain Zoqzoq" data-ar="افتح الهدية — كابتن زقزق">Open Gift — Captain Zoqzoq</button>
+      </div>
+
+      <div class="hero-char-item" onclick="openCharGift('maryouma')">
+        <div class="char-video-frame"><video src="maryouma.mp4" autoplay loop muted playsinline></video></div>
+        <button class="gift-action-btn" data-en="Open Gift — Dr. Maryouma" data-ar="افتح الهدية — د. مريومة">Open Gift — Dr. Maryouma</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 3: Custom 3D Gift Box Builder -->
+  <section class="order-style-section" id="custom-box">
+    <h2 class="editorial-title" data-en="Customize Your 3D Gift" data-ar="صمّم هديتك الـ 3D">Customize Your 3D Gift</h2>
+    <p class="editorial-desc" data-en="Inspect the 3D box from every angle, write your message, tie the ribbon, and share the link."
+       data-ar="لفّ البوكس الـ 3D من كل الزوايا، اكتب رسالتك، اربط الشريطة، وابعت اللينك لصاحبك.">
+      Inspect the 3D box from every angle, write your message, tie the ribbon, and share the link.
+    </p>
+
+    <div class="customizer-grid">
+      <div class="stage-3d" id="stage-3d">
+        <div class="cube-3d theme-0" id="cube-3d">
+          <div class="face front">🎄<div class="ribbon-v"></div><div class="ribbon-h"></div></div>
+          <div class="face back">✨<div class="ribbon-v"></div><div class="ribbon-h"></div></div>
+          <div class="face right">❄️<div class="ribbon-v"></div><div class="ribbon-h"></div></div>
+          <div class="face left">🎁<div class="ribbon-v"></div><div class="ribbon-h"></div></div>
+          <div class="face bottom"></div>
+          <div class="lid-3d">
+            <div class="lid-top">
+              <div class="ribbon-v"></div>
+              <div class="ribbon-h"></div>
+              <div class="bow-3d">🎀</div>
+            </div>
+          </div>
+        </div>
+        <div class="drag-label" data-en="Drag to rotate 360°" data-ar="اسحب للف 360 درجة">Drag to rotate 360°</div>
+      </div>
+
+      <div>
+        <div class="field">
+          <label data-en="Box Style" data-ar="شكل البوكس">Box Style</label>
+          <div class="style-pills">
+            <div class="style-pill active" onclick="pickStyle(0, this)" data-en="Emerald & Gold" data-ar="زمردي وذهبي">Emerald & Gold</div>
+            <div class="style-pill" onclick="pickStyle(1, this)" data-en="Velvet Stripes" data-ar="قطيفة مقلم">Velvet Stripes</div>
+            <div class="style-pill" onclick="pickStyle(2, this)" data-en="Royal Navy" data-ar="كحلي ملكي">Royal Navy</div>
+            <div class="style-pill" onclick="pickStyle(3, this)" data-en="Champagne Velvet" data-ar="شامبانيا ونبيتي">Champagne Velvet</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label data-en="Character Messenger" data-ar="الشخصية المرسلة">Character Messenger</label>
+          <select id="char-select">
+            <option value="offa">Offa</option>
+            <option value="rabah">Rabah</option>
+            <option value="shoka">Shoka Sokar</option>
+            <option value="zoqzoq">Captain Zoqzoq</option>
+            <option value="maryouma">Dr. Maryouma</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label data-en="Friend's Name" data-ar="اسم صديقك">Friend's Name</label>
+          <input type="text" id="recipient-name" placeholder="Your friend's name" />
+        </div>
+
+        <div class="field">
+          <label data-en="Your Message" data-ar="رسالتك">Your Message</label>
+          <textarea id="recipient-msg" placeholder="Write your New Year wish..."></textarea>
+        </div>
+
+        <button class="primary-white-btn" onclick="saveAndTieGift()" data-en="Save & Tie Ribbon" data-ar="حفظ وربط الشريطة">Save & Tie Ribbon</button>
+
+        <div class="share-bar" id="share-bar">
+          <button class="share-link-btn" onclick="copyLink()" data-en="Copy Link" data-ar="نسخ اللينك">Copy Link</button>
+          <a class="share-link-btn" id="wa-btn" target="_blank" data-en="WhatsApp" data-ar="واتساب">WhatsApp</a>
+          <a class="share-link-btn" id="gmail-btn" target="_blank" data-en="Gmail" data-ar="جيميل">Gmail</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div data-en="The Wishing Tree — 2027 Collection" data-ar="شجرة الأمنيات — مجموعة 2027">The Wishing Tree — 2027 Collection</div>
+    <a class="back-tree" onclick="window.scrollTo({top:0, behavior:'smooth'})" data-en="Back to the tree ↑" data-ar="العودة إلى الشجرة ↑">Back to the tree ↑</a>
+  </footer>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+      <div id="incoming-gift-view" style="display:none; padding: 14px 0;">
+        <div style="font-size: 4rem; cursor: pointer;" onclick="openIncomingGift()">🎁</div>
+        <p style="margin-top: 12px; color: var(--gold);" data-en="Tap the gift box to untie the ribbon" data-ar="دوس على الهدية لفك الشريطة وفتحها">Tap the gift box to untie the ribbon</p>
+      </div>
+      <div id="greeting-view">
+        <div class="modal-heading" id="m-title"></div>
+        <div class="modal-text" id="m-text"></div>
+        <button class="primary-white-btn" onclick="closeModal()" data-en="Close" data-ar="إغلاق">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let lang = 'en';
+    let musicOn = false;
+    let savedUrl = '';
+    let currentStyle = 0;
+
+    const greetings = {
+      offa: {
+        enTitle: "Offa 🐰⚽", arTitle: "أوفا 🐰⚽",
+        enMsg: "Goooal! Happy New Year! 🥳⚽ I ran all the way through the snow to bring you this gift. Wishing you big wins, unstoppable energy, and pure happiness all year long!",
+        arMsg: "جووووول! كل سنة وإنت طيب يا بطل! 🥳⚽ جريت وسط التلج عشان أجيبلك الهدية دي. بتمنالك سنة كلها انتصارات وفرحة وطاقة متخلصش!"
+      },
+      rabah: {
+        enTitle: "Rabah 🐱🔔", arTitle: "رباح 🐱🔔",
+        enMsg: "Meow~ purrr! ✨🐱 Happy New Year! I wrapped this gift with warm hugs and golden sparkles just for you. May your year be cozy, lucky, and full of love!",
+        arMsg: "مياووو~ ✨🐱 كل سنة وإنت أطيب قلب! لفّيتلك الهدية دي بكل حب ولمعة سحرية مخصوص عشانك. يا رب سنتك الجديدة تكون دافية ومليانة حظ وسعادة!"
+      },
+      shoka: {
+        enTitle: "Shoka Sokar 🦔🎤", arTitle: "شوكة سكر 🦔🎤",
+        enMsg: "Let's groove and celebrate together! 🎤🎶 Happy New Year, superstar! May your new year be your greatest hit full of music, laughter, and bright lights!",
+        arMsg: "يلا نغني ونحتفل سوا! 🎤🎶 كل سنة وإنت نجم الحفلة! يا رب سنتك الجديدة تبقى أحلى أغنية مليانة بهجة وضحك وطاقة حلوة!"
+      },
+      zoqzoq: {
+        enTitle: "Captain Zoqzoq 🐥🏅", arTitle: "كابتن زقزق 🐥🏅",
+        enMsg: "Captain Zoqzoq reporting with your New Year wish! 🐥🏅 Keep dreaming big and conquering every goal in 2027. You've got this, champion!",
+        arMsg: "كابتن زقزق وصل بمعايدة السنة الجديدة! 🐥🏅 ارفع راسك واحلم كبير وحقق كل أهدافك في 2027. أنا واثق فيك يا بطل!"
+      },
+      maryouma: {
+        enTitle: "Dr. Maryouma 🦚🩺", arTitle: "دكتور مريومة 🦚🩺",
+        enMsg: "Warmest New Year wishes! 🦚🩺 Here is your official prescription for 2027: endless smiles, great health, peace of mind, and every dream coming true!",
+        arMsg: "أرق أمنيات السنة الجديدة! 🦚🩺 دي روشتتك الرسمية لـ 2027: ضحك مبيخلصش، صحة وعافية، راحة بال، وتحقيق كل أحلامك!"
+      }
+    };
+
+    function toggleLang() {
+      lang = lang === 'en' ? 'ar' : 'en';
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('lang-btn').textContent = lang === 'en' ? 'عربي' : 'English';
+      document.querySelectorAll('[data-en]').forEach(el => {
+        el.textContent = el.getAttribute(`data-${lang}`);
+      });
+    }
+
+    function toggleMusic() {
+      const audio = document.getElementById('bg-music');
+      const btn = document.getElementById('music-btn');
+      if (!musicOn) {
+        audio.play().then(() => {
+          musicOn = true;
+          btn.classList.add('active');
+          btn.setAttribute('data-en', 'Music: On');
+          btn.setAttribute('data-ar', 'الموسيقى: تعمل');
+          btn.textContent = lang === 'en' ? 'Music: On' : 'الموسيقى: تعمل';
+        }).catch(() => alert('Put your music.mp3 file in the same folder!'));
+      } else {
+        audio.pause();
+        musicOn = false;
+        btn.classList.remove('active');
+        btn.setAttribute('data-en', 'Music: Off');
+        btn.setAttribute('data-ar', 'الموسيقى: مغلقة');
+        btn.textContent = lang === 'en' ? 'Music: Off' : 'الموسيقى: مغلقة';
+      }
+    }
+
+    // Tree flies away on scroll just like original page
+    window.addEventListener('scroll', () => {
+      const tree = document.getElementById('glass-tree');
+      if (window.scrollY > 140) tree.classList.add('fly-away');
+      else tree.classList.remove('fly-away');
+    });
+
+    function openCharGift(key) {
+      const g = greetings[key];
+      document.getElementById('incoming-gift-view').style.display = 'none';
+      document.getElementById('greeting-view').style.display = 'block';
+      document.getElementById('m-title').textContent = lang === 'en' ? g.enTitle : g.arTitle;
+      document.getElementById('m-text').textContent = lang === 'en' ? g.enMsg : g.arMsg;
+      document.getElementById('modal').classList.add('open');
+      fireConfetti();
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+    }
+
+    // 3D Box 360 Rotation
+    const stage = document.getElementById('stage-3d');
+    const cube = document.getElementById('cube-3d');
+    let dragging = false, sx = 0, sy = 0, rx = -22, ry = 35;
+
+    stage.addEventListener('pointerdown', e => { dragging = true; sx = e.clientX; sy = e.clientY; });
+    window.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      ry += (e.clientX - sx) * 0.6;
+      rx -= (e.clientY - sy) * 0.6;
+      sx = e.clientX; sy = e.clientY;
+      cube.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    });
+    window.addEventListener('pointerup', () => dragging = false);
+
+    function pickStyle(idx, el) {
+      currentStyle = idx;
+      document.querySelectorAll('.style-pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      cube.className = `cube-3d theme-${idx}`;
+    }
+
+    function saveAndTieGift() {
+      const name = document.getElementById('recipient-name').value.trim() || (lang === 'en' ? 'Dear Friend' : 'صديقي الغالي');
+      const msg = document.getElementById('recipient-msg').value.trim() || (lang === 'en' ? 'Wishing you a magical New Year 2027!' : 'كل سنة وإنت طيب وسعيد في 2027!');
+      const char = document.getElementById('char-select').value;
+
+      cube.classList.add('tied');
+      fireConfetti();
+
+      const data = { s: currentStyle, c: char, n: name, m: msg };
+      const code = btoa(encodeURIComponent(JSON.stringify(data)));
+      const base = window.location.href.split('?')[0];
+      savedUrl = `${base}?gift=${code}`;
+
+      const text = lang === 'en'
+        ? `🎁 Hey ${name}! I wrapped a 3D New Year gift for you on The Wishing Tree: ${savedUrl}`
+        : `🎁 يا ${name}! لفّيتلك هدية 3D بمناسبة السنة الجديدة على شجرة الأمنيات: ${savedUrl}`;
+
+      document.getElementById('wa-btn').href = `https://wa.me{encodeURIComponent(text)}`;
+      document.getElementById('gmail-btn').href = `mailto:?subject=${encodeURIComponent('🎁 New Year Gift for ' + name)}&body=${encodeURIComponent(text)}`;
+      document.getElementById('share-bar').classList.add('show');
+    }
+
+    function copyLink() {
+      navigator.clipboard.writeText(savedUrl);
+      alert(lang === 'en' ? 'Link copied!' : 'تم نسخ اللينك!');
+    }
+
+    let incoming = null;
+    function checkGiftUrl() {
+      const p = new URLSearchParams(window.location.search).get('gift');
+      if (p) {
+        try {
+          incoming = JSON.parse(decodeURIComponent(atob(p)));
+          document.getElementById('incoming-gift-view').style.display = 'block';
+          document.getElementById('greeting-view').style.display = 'none';
+          document.getElementById('modal').classList.add('open');
+        } catch (e) {}
+      }
+    }
+
+    function openIncomingGift() {
+      if (!incoming) return;
+      fireConfetti();
+      const g = greetings[incoming.c] || greetings.offa;
+      document.getElementById('incoming-gift-view').style.display = 'none';
+      document.getElementById('greeting-view').style.display = 'block';
+      document.getElementById('m-title').textContent = lang === 'en'
+        ? `For ${incoming.n} — From ${g.enTitle}`
+        : `إلى ${incoming.n} — من ${g.arTitle}`;
+      document.getElementById('m-text').textContent = incoming.m;
+    }
+
+    // Snow & Confetti
+    const snowC = document.getElementById('snow-canvas'), sCtx = snowC.getContext('2d');
+    const confC = document.getElementById('confetti-canvas'), cCtx = confC.getContext('2d');
+    let flakes = [], confs = [];
+
+    function resize() {
+      snowC.width = confC.width = window.innerWidth;
+      snowC.height = confC.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    for (let i = 0; i < 90; i++) flakes.push({ x: Math.random() * snowC.width, y: Math.random() * snowC.height, r: Math.random() * 2.5 + 1, v: Math.random() + 0.5 });
+
+    function loopSnow() {
+      sCtx.clearRect(0, 0, snowC.width, snowC.height);
+      sCtx.fillStyle = 'rgba(255,255,255,0.75)';
+      sCtx.beginPath();
+      flakes.forEach(f => {
+        sCtx.moveTo(f.x, f.y);
+        sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.v;
+        if (f.y > snowC.height) { f.y = -5; f.x = Math.random() * snowC.width; }
+      });
+      sCtx.fill();
+      requestAnimationFrame(loopSnow);
+    }
+    loopSnow();
+
+    function fireConfetti() {
+      const cols = ['#f5d061', '#ffffff', '#ff4d6d', '#00f5d4'];
+      for (let i = 0; i < 75; i++) {
+        confs.push({ x: confC.width / 2, y: confC.height / 2, vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.7) * 14, s: Math.random() * 6 + 3, c: cols[i % cols.length], l: 90 });
+      }
+    }
+    function loopConf() {
+      cCtx.clearRect(0, 0, confC.width, confC.height);
+      confs.forEach((p, i) => {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.l--;
+        cCtx.fillStyle = p.c;
+        cCtx.fillRect(p.x, p.y, p.s, p.s);
+        if (p.l <= 0) confs.splice(i, 1);
+      });
+      requestAnimationFrame(loopConf);
+    }
+    loopConf();
+    checkGiftUrl();
+  </script>
+</body>
+</html>
+
